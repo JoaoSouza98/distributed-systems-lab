@@ -2,7 +2,7 @@
 
 Referência de negócio: [enunciado do desafio](001-reserva-de-salas.md), seção **Requisitos confirmados pelo representante do negócio**. As jornadas e os estados abaixo interpretam essas regras; não constituem validação de uma interface pelo stakeholder.
 
-Referência de interação: [rascunho do participante](001-proposta-arquitetural.md#24-experiência-do-usuário-e-frontend), seção 2.4, linhas 60–118 na consolidação inicial. Seus detalhes são identificados como **proposta não validada**. Em divergências ou omissões do rascunho, prevalecem os requisitos do enunciado.
+Este documento concentra as jornadas, interações, estados e propostas de UX do desafio. As sugestões do participante e da mentoria são identificadas como **proposta não validada** ou **Proposta de UX — a validar**. Em divergências ou omissões, prevalecem os requisitos do enunciado.
 
 ## Jornadas
 
@@ -14,9 +14,13 @@ Referência de interação: [rascunho do participante](001-proposta-arquitetural
 
 O funcionário informa o intervalo, consulta a disponibilidade e escolhe uma sala adequada. Os horários seguem `America/Sao_Paulo`, de segunda a sexta entre 8h e 18h, com início e fim em múltiplos de 15 minutos e duração de 15 minutos a 2 horas. O resultado permite identificar quais salas estão livres naquele intervalo. A consulta não garante a reserva: a disponibilidade pode mudar antes do pedido.
 
-**Hipótese do participante, não validada:** informar quantidade de participantes e recursos para filtrar as salas, conforme a seção 1.3 da [proposta](001-proposta-arquitetural.md#13-premissas-adotadas). A filtragem automática não é requisito confirmado.
+**Hipótese do participante, não validada:** informar quantidade de participantes e recursos para filtrar as salas. A filtragem automática não é requisito confirmado.
 
 ### Solicitar uma reserva e consultar seu resultado
+
+**Proposta do participante — a validar, retomada em 2026-11-21:** a solicitação começa em **Minhas reservas**. O funcionário inicia um novo pedido, consulta e filtra disponibilidade por horário, capacidade e recursos, seleciona uma sala e confirma a solicitação. Essa é a proposta atual para a entrada da jornada de reserva; a alternativa anterior prevê acesso à consulta também pela página inicial. A organização da navegação continua em discussão.
+
+**Proposta de UX — a validar:** oferecer em Minhas reservas a ação **Nova reserva**. Apresentar intervalo, capacidade desejada e recursos como critérios da consulta, exibir as salas resultantes com suas características e permitir revisar sala e intervalo antes de enviar o pedido. Recomenda-se manter os critérios preenchidos se uma nova consulta for necessária, para reduzir retrabalho. O uso de filtros e essa apresentação são propostas de interação; operações confirmou a consulta de disponibilidade e a exibição das características das salas, sem exigir filtragem automática. O ponto a validar é se esse percurso atende à tarefa do funcionário.
 
 **Base confirmada:** o funcionário solicita a sala para o intervalo e consulta se o pedido foi confirmado ou recusado por conflito. Para pedidos válidos, a decisão é automática, sem aprovação humana. A reserva fica em nome do solicitante.
 
@@ -32,11 +36,20 @@ Uma mudança de horário é feita por cancelamento e novo pedido; trocas e negoc
 
 ### Acessar e navegar — proposta não validada
 
-No [rascunho, seções 2.4.1 a 2.4.3](001-proposta-arquitetural.md#24-experiência-do-usuário-e-frontend), o funcionário informa usuário de teste e senha e, após autenticação, acessa uma página inicial com **Minhas reservas** e **Consultar disponibilidade das salas**.
+**Proposta do participante — a validar:** o funcionário informa usuário de teste e senha e confirma o acesso. Após autenticação, acessa uma página inicial com **Minhas reservas** e **Consultar disponibilidade das salas**.
 
-Em **Minhas reservas**, a proposta apresenta sala, data e horário e status (confirmada ou cancelada), com ordenação por horário crescente e depois por status, além de acesso aos detalhes. O trecho sobre o final da listagem está incompleto; não há definição registrada de paginação ou carregamento adicional.
+Em **Minhas reservas**, a proposta apresenta sala, data e horário e status (confirmada ou cancelada), nessa ordem, com ordenação por horário crescente e depois por status, além de um controle à direita de cada item para acessar os **Detalhes da reserva**. Na rodada de 2026-11-22, o participante propôs páginas de 10 reservas consultadas no backend. Os controles de navegação entre páginas seguem em aberto. A alternativa anterior de incluir itens recusados permanece opcional: recusas imediatas por conflito não exigem histórico, conforme o esclarecimento de operações.
 
-**Limite confirmado:** identidades de teste são aceitas no laboratório, desde que seja verificável que somente o titular cancela sua reserva. Usuário e senha, navegação, listagem e ordenação são escolhas do rascunho, não exigências do negócio. Login corporativo está fora do primeiro incremento.
+**Limite confirmado:** identidades de teste são aceitas no laboratório, desde que seja verificável que somente o titular cancela sua reserva. Usuário e senha, navegação, listagem e ordenação são propostas do participante, não exigências do negócio. Login corporativo está fora do primeiro incremento.
+
+#### Responsabilidades propostas e dependências técnicas — não aprovadas
+
+Detalhes preservados da elaboração do participante para sustentar a experiência, sem constituir nova decisão arquitetural:
+
+- **Frontend no acesso:** limitar o número de caracteres dos campos de usuário e senha (valores ainda não definidos), enviar a solicitação ao backend na confirmação, traduzir as respostas de erro para o usuário e direcionar à página inicial em caso de sucesso.
+- **Backend no acesso:** validar os dados de entrada e as restrições dos campos, a existência do usuário e a correspondência da senha; devolver erros de natureza do cliente quando essas validações falharem. Os limites e o contrato dessas respostas permanecem a definir.
+- **Sessão:** a proposta técnica prevê devolver um token com expiração, usado pelo frontend nas chamadas subsequentes, com renovação do token e de sua expiração nessas chamadas. O mecanismo permanece proposto e não aprovado por esta consolidação.
+- **Navegação e listagem:** o frontend apresenta as opções iniciais, direciona para Minhas reservas, faz as consultas necessárias e exibe a listagem após receber os dados. O backend valida a autenticação e processa as solicitações. Também havia atribuição de exibição da página ao backend; essa sobreposição de responsabilidades permanece pendente de conciliação, sem definir aqui a estratégia de renderização.
 
 ## Estados da interface
 
@@ -55,7 +68,7 @@ Em **Minhas reservas**, a proposta apresenta sala, data e horário e status (con
 
 ### Estados propostos pelo participante, ainda não validados
 
-Fonte: [rascunho, seções 2.4.1 a 2.4.3](001-proposta-arquitetural.md#24-experiência-do-usuário-e-frontend).
+Propostas do participante consolidadas neste documento, sem validação específica do stakeholder.
 
 | Situação | Comportamento proposto |
 |---|---|
@@ -64,14 +77,20 @@ Fonte: [rascunho, seções 2.4.1 a 2.4.3](001-proposta-arquitetural.md#24-experi
 | Falha interna no acesso | Mensagem genérica de erro interno. |
 | Falha de autenticação em chamadas posteriores | Redirecionamento para o acesso ao sistema. |
 | Carregamento de Minhas reservas concluído | Apresentação da listagem após receber as informações. |
+| Solicitação de reserva concluída | O frontend apresenta a confirmação ou informa o conflito, conforme a resposta do backend. |
+| Rejeição por mudança concorrente de versão — alternativa anterior | Feedback associado ao controle otimista explorado em 2026-11-22. A proposta atual adota exclusão de sobreposição no PostgreSQL e trata a violação dessa constraint como conflito de agenda. Fonte da evolução arquitetural, ainda proposta, no [ADR 001](../adr/001-postgresql-exclusao-de-sobreposicao.md). |
+| Erro inesperado durante a jornada | O frontend exibe uma mensagem genérica. O tratamento de um pedido cujo resultado seja desconhecido segue em aberto. |
 | Falha ao carregar Minhas reservas, exceto autenticação | Mensagem genérica de erro interno e permanência na página inicial. |
 
-O rascunho não define o feedback durante operações em andamento nem o tratamento de uma falha em que o resultado de uma reserva ou cancelamento seja desconhecido. Esses comportamentos permanecem em aberto, sem prescrever mensagens ou políticas de repetição.
+O feedback durante operações em andamento não foi definido pelo participante. A sugestão abaixo cobre consulta e envio na jornada de solicitação. O tratamento de uma falha em que o resultado de uma reserva ou cancelamento seja desconhecido permanece em aberto.
+
+**Proposta de UX — a validar para a jornada de solicitação:** indicar que a consulta está em andamento, informar quando nenhuma sala corresponder aos critérios e permitir ajustá-los. Após o envio do pedido, apresentar confirmação ou recusa por conflito conforme o resultado recebido. Em caso de conflito, manter os critérios e oferecer nova consulta. A confirmação da solicitação pelo usuário precede o resultado do sistema e não equivale a uma reserva confirmada. O tratamento de resultado desconhecido continua em aberto.
 
 ## Alternativas consideradas
 
 - **Preferência confirmada de operações:** uso sem instalar outro aplicativo. Uma página interna no navegador, divulgada por link no Teams, seria bem aceita; o próprio Teams também é opção. Fonte: [Preferência de operações para o canal de atendimento](001-reserva-de-salas.md#preferência-de-operações-para-o-canal-de-atendimento). A escolha do canal cabe ao participante e a integração com Teams é opcional.
-- **Proposta do participante:** interface web com acesso por usuário e senha e navegação pela página inicial. Está alinhada à opção de navegador aceita por operações, mas não há validação específica desse fluxo nem comparação de benefícios e limitações registrada no trecho consultado.
+- **Proposta do participante:** interface web com acesso por usuário e senha e navegação pela página inicial. Está alinhada à opção de navegador aceita por operações, mas não há validação específica desse fluxo nem comparação de benefícios e limitações registrada.
+- **Retomada de 2026-11-21 — proposta do participante:** iniciar a solicitação em Minhas reservas, com consulta filtrada antes da escolha e do envio. A entrada pela página inicial é uma alternativa anterior. A justificativa e a validação do percurso atual permanecem em discussão.
 
 ## Questões em aberto
 
@@ -80,19 +99,23 @@ As pendências abaixo decorrem do desenho proposto; não substituem a indicaçã
 | Questão ou hipótese | Como esclarecer ou validar |
 |---|---|
 | Login por usuário e senha, mensagens distintas de credenciais e retorno ao acesso | Validar a experiência com o stakeholder se esse fluxo for mantido; o participante decide o mecanismo de identidade de teste e sessão. |
-| Navegação por Minhas reservas, campos, ordenação, detalhes e fim da listagem incompleto | Completar a intenção do participante e validar os detalhes relevantes com o stakeholder; não presumir paginação. |
-| Filtragem por quantidade de participantes e recursos | Confirmar com o stakeholder se a hipótese da seção 1.3 corresponde ao comportamento desejado. |
+| Navegação por Minhas reservas, campos, ordenação e detalhes | A proposta prevê páginas de 10 reservas. Detalhar a navegação entre páginas e validar os pontos relevantes com o stakeholder. |
+| Filtragem por quantidade de participantes e recursos | Confirmar com o stakeholder se a hipótese de filtros descrita na jornada de consulta corresponde ao comportamento desejado. |
+| Restrições dos campos, contrato de erros, renovação de sessão e responsabilidades de exibição | O participante deve detalhar os limites e a proposta técnica e conciliar a atribuição de exibição entre frontend e backend; esta consolidação não aprova esses mecanismos. |
+| Solicitação iniciada em Minhas reservas | Discutir a justificativa do percurso com o participante e validar sua adequação à tarefa com o stakeholder quando necessário. |
 | Operação em andamento ou falha sem resultado conhecido na reserva ou cancelamento | Discutir o feedback esperado com o stakeholder e as garantias possíveis com o participante, sem equiparar falha de comunicação a recusa ou cancelamento. |
 
-**Recomendações dependentes de decisão arquitetural:** ao detalhar a [proposta, seção 2.4](001-proposta-arquitetural.md#24-experiência-do-usuário-e-frontend), considerar os efeitos da identidade de teste sobre a autorização de cancelamento, da mudança de disponibilidade sobre a distinção entre consulta e confirmação e das falhas de comunicação sobre a consulta do resultado. A emissão e renovação de tokens descritas no rascunho continuam sendo proposta técnica; este documento não as aprova nem altera a divisão de responsabilidades entre frontend e backend.
+**Dependências de decisão arquitetural:** os detalhes técnicos de acesso e sessão estão preservados na subseção Responsabilidades propostas e dependências técnicas, sem aprovação implícita.
 
-**Impacto do esclarecimento sobre recusas imediatas:** a seção 2.4.3 da proposta pode ser reavaliada pelo participante quanto à inclusão de itens recusados em Minhas reservas. A decisão de persistir tentativas por razões técnicas não é determinada pela necessidade de exibir um histórico ao usuário.
+**Impacto do esclarecimento sobre recusas imediatas:** a inclusão de itens recusados em Minhas reservas é opcional e pode ser reavaliada pelo participante. A decisão de persistir tentativas por razões técnicas não é determinada pela necessidade de exibir um histórico ao usuário.
 
-**Impacto da exibição de capacidade e recursos:** ao detalhar a consulta e escolha de salas na proposta, considerar a disponibilização dessas informações para a interface. A hipótese de filtragem da seção 1.3 continua não validada; este esclarecimento não determina como obter ou armazenar os dados.
+**Impacto da exibição de capacidade e recursos:** a interface de consulta e escolha deve disponibilizar essas informações. A hipótese de filtragem continua não validada; este esclarecimento não determina como obter ou armazenar os dados.
 
 ## Validações com stakeholders
 
 - **Base disponível:** o enunciado registra requisitos confirmados pelo representante do negócio e a preferência de operações pelo canal. Não há transcrição separada nem data dessas interações nos documentos consultados. Não foi localizada validação específica das telas propostas.
-- **2026-11-21 — consolidação documental, sem nova validação de stakeholder:** preenchidas Jornadas, Estados da interface, Alternativas consideradas, Questões em aberto e esta seção, a partir do enunciado e do rascunho indicado pelo participante. Nenhum novo requisito ou mudança de escopo foi confirmado nesta operação. Próximo passo: esclarecer as pendências relevantes conforme o desenho evoluir, sem tornar a aprovação integral de UX uma condição para avançar.
+- **2026-11-21 — consolidação documental, sem nova validação de stakeholder:** preenchidas Jornadas, Estados da interface, Alternativas consideradas, Questões em aberto e esta seção, a partir do enunciado e das propostas do participante. Nenhum novo requisito ou mudança de escopo foi confirmado nesta operação. Próximo passo: esclarecer as pendências relevantes conforme o desenho evoluir, sem tornar a aprovação integral de UX uma condição para avançar.
 - **2026-11-21 — representante de operações simulado:** o participante perguntou se uma recusa por conflito anterior ao registro exigia item consultável posteriormente. Confirmado que a mensagem de conflito na tentativa é suficiente e que o histórico dessas recusas não é obrigatório. Fonte: [Esclarecimentos com stakeholders](001-reserva-de-salas.md#esclarecimentos-com-stakeholders). Atualizadas Jornadas, Estados da interface, Questões em aberto (impacto sobre a proposta) e este registro. A persistência técnica permanece com o participante; falhas com resultado desconhecido continuam em aberto.
 - **2026-11-21 — representante de operações simulado:** confirmada a consulta de capacidade e recursos de cada sala dentro do sistema durante a escolha. Fonte: [Esclarecimentos com stakeholders](001-reserva-de-salas.md#esclarecimentos-com-stakeholders). Atualizadas a jornada de consulta e escolha, os estados da interface, o impacto sobre a proposta e este registro. Filtragem automática continua não validada; formato de apresentação e solução técnica não foram decididos.
+- **2026-11-21 — retomada com o participante, sem validação de stakeholder:** registrada a proposta de iniciar a solicitação em Minhas reservas, consultar e filtrar disponibilidade, escolher a sala e enviar o pedido. Acrescentadas sugestões de ação Nova reserva, revisão antes do envio e feedback de consulta e conflito. Atualizadas Jornadas, Estados da interface, Alternativas consideradas e Questões em aberto. As propostas permanecem a validar, com dependências arquiteturais em aberto.
+- **2026-11-22 — reorganização documental solicitada pelo participante, sem validação de stakeholder:** centralizadas aqui as informações de acesso, navegação, listagem e feedback, incluindo responsabilidades e dependências técnicas ainda propostas. Preservadas as alternativas anteriores e as pendências, sem introduzir novos requisitos ou aprovar mecanismos técnicos.

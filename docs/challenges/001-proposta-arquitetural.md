@@ -42,91 +42,53 @@ Gerenciar a reserva das salas de reuniões de uma empresa, garantindo que não e
 
 ### 2.1 Abordagem proposta
 
-<!-- Descreva a solução em alto nível e justifique sua abordagem. -->
+**Hipóteses iniciais do participante, retomadas em 2026-11-21 — em discussão.**
+
+A proposta contempla uma aplicação web, um backend responsável pelas regras de negócio e uma camada de persistência. A preferência inicial é separar logicamente frontend e backend pela organização das responsabilidades e pela familiaridade tecnológica. Ainda não foi identificada necessidade de implantação independente.
+
+Essas hipóteses orientam a discussão e permanecem sem aprovação arquitetural definitiva. As tecnologias, os mecanismos de persistência e a solução para concorrência estão em aberto.
 
 ### 2.2 Componentes e responsabilidades
 
-<!-- Identifique os componentes e delimite suas responsabilidades. -->
+**Proposta do participante em 2026-11-22.** O frontend executa no navegador e se comunica com o backend. A origem dos arquivos estáticos está em discussão. O participante considera servi-los pelo backend, por um servidor dedicado como Nginx ou por S3 com CloudFront.
+
+- **Frontend.** Consulta e apresenta as reservas do usuário em páginas de 10 itens, consulta as salas, envia a solicitação e apresenta a confirmação ou o conflito devolvido pelo backend. Para erros inesperados, a proposta prevê uma mensagem genérica.
+- **Backend.** Fornece a listagem paginada de reservas do usuário e a listagem de salas com características e intervalos já reservados. Ao receber um pedido, verifica a disponibilidade antes da confirmação e devolve o conflito quando detectado.
+- **Consulta proposta.** Buscar as salas, suas características e os intervalos de ocupação futuros em uma chamada inicial, sem parâmetros de pesquisa. O navegador aplica os filtros de horário, capacidade e recursos localmente. O participante considera o volume adequado dado o número de salas. O horizonte da consulta e a atualização dos dados estão em discussão.
 
 ### 2.3 Diagrama de arquitetura
 
-<!-- Substitua o exemplo por seu desenho. -->
+Esboço das responsabilidades propostas, sem definição de processos ou unidades de implantação. As visões C4 e de sequência poderão ser aprofundadas conforme essas fronteiras e as jornadas forem discutidas.
 
 ```mermaid
 flowchart LR
-    A["Componente A"] --> B["Componente B"]
+    F["Frontend no navegador"] -->|"Consulta e solicita reservas"| B["Backend — regras de negócio"]
+    B --> P["Camada de persistência"]
 ```
-
-### 2.4 Experiência do usuário e frontend
-
-#### 2.4.1 Acesso ao sistema
-
-##### Jornada do usuário
-1. O usuário inputa usuário (nesse momento, identidade teste) e senha e confirma
-2. O usuário é direcionado para a tela inicial do sistema web.
-
-##### Estados e feedback
-* A confirmação só deve ser habilitada uma vez que ambos os campos estão (usuário e senha) estão devidamente preenchidos:
-* No momento da confirmação, o sistema deve exibir uma mensagem informando adequadamente:
-  * Caso o usuário não conste na base de cadastro;
-  * Caso a senha esteja incorreta para o usuário informado;
-  * Caso ocorra algum outro tipo de erro, deve ser exibida uma mensagem genérica de erro interno no sistema;
-* Caso ocorra um erro de autenticação em alguma das chamadas do backend o cliente é redirecionado para a jornada de acesso ao sistema.
-
-##### Responsabilidades
-<strong>Frontend:</strong>
-* Garante um limite máximo de caracteres nos inputs de usuário e senha;
-* Realiza a chamada para o backend no evento da confirmação por parte do usuário;
-* Traduz os cenários de excessão devolvidos pelo backend e os exibe de maneira adequada;
-* Redireciona o usuário para a tela inicial do sistema web em caso de retorno positivo do backend.
-
-<strong>Backend</strong>
-1. Valida a entrada de dados no momento da confirmação, devolvendo erro de natureza do client caso esteja fora dos constraints definidos para os campos;
-2. Valida a existencia do usuário devolvendo um erro de natureza do client caso o usuário não exista na base;
-3. Valida que a senha informada corresponde à senha cadastrada para o usuário informado, devolvendo erro de natureza do client caso não sejam correspondentes.
-4. Devolve um token de acesso com expiração que o frontend utiliza para realizar as chamadas subsequentes ao backend, onde essas por suas vezes renovam o token e sua expiração.
-
-#### 2.4.2 Tela inicial logado
-
-##### Jornada do usuário
-2. O usuário visualiza na tela inicial uma das opções entre: "Minhas reservas" e "Consultar disponibilidade das salas";
-
-##### Responsabilidades
-<strong>Frontend:</strong>
-1. Exibe adequadamente as opções para o cliente escolher.
-
-#### 2.4.3 Tela de "Minhas reservas"
-
-##### Jornada do usuário
-1. O usuário seleciona "Minhas reservas"
-2. O usuário visualiza a lista de reservas efetuadas por ele ordenadas pelo horario reservado de forma ascendente e em seguida pelo status (confirmada/recusada/cancelada). As informações presentes na listagem são: sala, data-horário, status da reserva, nessa ordem. Mais a direita nos elementos da listagem existirá um componente que permite direcionar para os "Detalhes da reserva".
-3. Ao final da listagem, onde inicialmente seriam trazidos  
-
-##### Estados e feedback
-* Caso ocorra qualquer tipo de erro durante o carregamento da tela - exceto de autenticação - deve ser exibida uma mensagem genérica de erro interno no sistema; O cliente então permanece na tela inicial de seleção entre: "Minhas reservas" e "Consultar disponibilidade das salas".
-* Caso ocorra um erro de autenticação em alguma das chamadas do backend o cliente é redirecionado para a jornada de acesso ao sistema.
-
-##### Responsabilidades
-<strong>Frontend:</strong>
-1. Redireciona para a página "Minhas Reservas"
-2. Realiza solicitação/solicitações ao backend para carregamento da página
-3. Exibe a página uma vez que as informações retornadas pelo backend são carregadas
-
-<strong>Backend:</strong>
-1. Valida a autenticação do cliente. Devolvendo erro caso a mesma falhe;
-2. Intercepta e processa as solicitações do frontend 
-3. Exibe a página uma vez que as informações retornadas pelo backend são retornadas
-
 
 ## 3. Modelo de domínio e persistência
 
 ### 3.1 Entidades e conceitos do domínio
 
-<!-- Identifique as entidades, atributos e relacionamentos relevantes. -->
+**Modelo proposto pelo participante em 2026-11-22 — em discussão.**
+
+| Entidade | Atributos propostos |
+|---|---|
+| Sala | Id (PK), nome, capacidade, data de criação e atualização |
+| Funcionário | Id (PK), nome, data de criação e atualização |
+| Reserva | Id (PK), id da sala (FK), id do funcionário (FK), início (data-hora), fim (data-hora), status CONFIRMADA ou CANCELADA, data-hora de criação e atualização |
+| Recurso | Id (PK), nome, descrição, data-hora de criação e atualização |
+| Recurso-Sala | Id do recurso e id da sala como PK composta, data-hora de criação e atualização |
+
+O participante mantém a data-hora de criação da reserva e retirou sua finalidade de ordenação nesta rodada. A proposta inicial de ordenação por horário reservado e status permanece como referência. Os campos de criação e atualização registram os instantes correspondentes, com informação histórica limitada.
+
+O participante considera um enum no código como alternativa ao catálogo de recursos. Prefere a tabela por permitir acrescentar recursos por inserção de registros, ao custo de manter o catálogo e suas referências. Os filtros já propostos também podem usar um enum para comparar recursos consistentemente.
+
+**Pontos para discussão com o mentor.** Precisar os tipos e as restrições de início e fim. A ordenação por horário e status admite empates entre reservas em salas distintas, e reservas canceladas podem compartilhar o intervalo de outras reservas. Definir um critério final de desempate para a listagem paginada.
 
 ### 3.2 Estratégia de persistência
 
-<!-- Explique como e onde os dados serão armazenados, justificando as escolhas. -->
+A proposta usa PostgreSQL conforme o [ADR 001 proposto](../adr/001-postgresql-exclusao-de-sobreposicao.md). O detalhamento dos tipos, das referências e das restrições permanece em discussão.
 
 ### 3.3 Regras e invariantes
 
@@ -158,19 +120,28 @@ flowchart LR
 
 ### 5.1 Garantias necessárias
 
-<!-- Quais propriedades a arquitetura deve preservar? -->
+O participante reafirmou na retomada que a disponibilidade exibida antes do pedido não garante que a sala continuará livre e que a confirmação deve respeitar a exclusividade mesmo diante de solicitações concorrentes. Essas propriedades estão alinhadas aos requisitos confirmados no [enunciado](001-reserva-de-salas.md#requisitos-confirmados-pelo-representante-do-negócio). O mecanismo para garanti-las permanece em aberto.
 
 ### 5.2 Estratégia proposta
 
-<!-- Como sua solução pretende garantir essas propriedades? -->
+**Proposta atual do participante em 2026-11-22.** Usar PostgreSQL com exclusion constraint para impedir sobreposição de reservas confirmadas da mesma sala. Justificativa, alternativas, trade-off e validação pendente estão no [ADR 001 proposto](../adr/001-postgresql-exclusao-de-sobreposicao.md).
+
+**Histórico da alternativa de controle otimista.** Os parágrafos seguintes registram o percurso anterior, substituído na proposta atual pela garantia via constraint.
+
+O participante propõe verificar novamente a sobreposição com reservas confirmadas da mesma sala antes de confirmar. Considera controle otimista de concorrência e ainda avalia a entidade a proteger e as alternativas. A estratégia permanece em discussão.
+
+**Proposta do participante em 2026-11-22.** Distinguir a recusa por sobreposição já identificada da rejeição por mudança de versão durante a gravação. Na segunda situação, o frontend informa a alteração concorrente e pede nova tentativa, preservando a possibilidade de o intervalo ainda estar livre. O participante aceita provisoriamente o custo de interação manual diante da expectativa de baixa frequência, que permanece uma hipótese.
+
+**Condições técnicas a demonstrar na discussão.** A comparação da versão deve integrar a gravação condicional atômica. A atualização da versão compartilhada e a inclusão da reserva precisam concluir juntas. A resposta de rejeição por versão deve significar que a tentativa não criou uma reserva. A entidade versionada e as operações que alteram a agenda ainda precisam ser definidas.
 
 ### 5.3 Cenários de concorrência
 
-<!-- Considere solicitações simultâneas e outros cenários relevantes. -->
+Dois pedidos com sobreposição podem ler a mesma agenda livre antes de qualquer gravação. A estratégia escolhida deve impedir que ambos terminem confirmados.
 
 ### 5.4 Estratégia de validação
 
 <!-- Como demonstrar, por meio de testes ou experimentos, que as garantias são atendidas? -->
+Os cenários de validação propostos pelo participante estão no [ADR 001](../adr/001-postgresql-exclusao-de-sobreposicao.md#validação-pendente). Os resultados serão registrados após a execução.
 
 ---
 
@@ -199,3 +170,4 @@ flowchart LR
 | Versão | Alteração |
 |---|---|
 | 0.1 | Proposta inicial |
+| Rascunho — 2026-11-21 | Registradas as hipóteses estruturais, a jornada atual proposta pelo participante e as garantias já confirmadas, para discussão com o mentor. |

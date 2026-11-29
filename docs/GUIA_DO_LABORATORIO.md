@@ -1,6 +1,6 @@
 # Como funciona o laboratório
 
-O [contrato pedagógico](CONTRATO_PEDAGOGICO.md) orienta a mentoria. Abra o projeto no Codex e peça para iniciar ou retomar um desafio. O mentor usa o [registro de progresso](PROGRESS.md) para recuperar o contexto.
+O [contrato pedagógico](CONTRATO_PEDAGOGICO.md) orienta a mentoria. Abra o projeto no Codex e peça para iniciar ou retomar um desafio. O mentor consulta o [registro de progresso](PROGRESS.md) durante as interações sobre o desafio para recuperar o contexto e orientar a próxima iteração.
 
 Em qualquer etapa, o participante pode solicitar uma conversa com o representante do negócio ou usuário final simulado, inclusive para validar jornadas, propostas de experiência e incrementos implementados. O mentor identifica o papel assumido e sinaliza quando retoma a mentoria técnica. As respostas partem do contexto e das decisões confirmadas. Negócio e prioridades são decididos pelo stakeholder simulado, e a arquitetura pelo participante.
 
@@ -19,7 +19,13 @@ Para criar ou atualizar a documentação de experiência, use a skill [ux-docume
 
 A skill também deve propor uma experiência concreta para avaliação, completando lacunas de interação com recomendações identificadas como **Proposta de UX — a validar**, com justificativa breve e pontos específicos de validação. Não é necessário definir antecipadamente cada tela, campo ou mensagem. Exemplo: `$ux-documentation proponha melhorias nas jornadas e nos feedbacks do desafio atual para validação`. Esse pedido pode atualizar propostas sem novos requisitos; não autoriza decidir regras de negócio, aprovar a própria proposta ou escolher a arquitetura. O mentor conduz a validação dos pontos relevantes, sem exigir aprovação de cada detalhe.
 
-Ao encerrar uma sessão de trabalho, mesmo que o desafio não tenha sido concluído, atualize `docs/PROGRESS.md` com um resumo conciso contendo: desafio atual, estado da discussão ou implementação, decisões tomadas, hipóteses relevantes, questões pendentes e próximo passo recomendado. Não marque desafios como concluídos sem confirmação do participante. Ao iniciar uma nova sessão, consulte esse registro para retomar o contexto sem repetir investigações já realizadas.
+## Como o mentor orienta a próxima iteração
+
+O mentor consulta os **Marcos do desafio atual** no registro de progresso e confere as evidências relevantes à conversa. Os marcos resumem o que foi alcançado, o que está em andamento e o que ainda depende de evidência ou aprovação. Podem ser combinados ou revisitados conforme a discussão evolui. Uma etapa pode produzir evidência para outra. Por exemplo, um experimento pode orientar a proposta antes da implementação do sistema.
+
+Ao fim de cada resposta de mentoria sobre o desafio, o mentor sugere um próximo passo concreto e explica em uma frase o que ele esclarece ou permite avançar. O checklist fica como referência nos bastidores. Se houver uma incerteza que afete a proposta, indique a pergunta ou hipótese a explorar. Quando a proposta estiver pronta para revisão ou uma etapa depender de aprovação, sugira a revisão ou indique a decisão que cabe ao participante. A sugestão acompanha a conversa e segue as condições de revisão, implementação e conclusão do contrato.
+
+Atualize os marcos e o próximo passo registrado quando a interação produzir avanço, nova evidência ou mudança de direção. Use links para as evidências nos documentos do desafio. Ao encerrar a sessão, deixe em `docs/PROGRESS.md` um resumo conciso do estado da discussão ou implementação, das decisões, das hipóteses relevantes e das questões pendentes. Use esse registro na retomada para evitar repetir investigações já realizadas.
 
 Combine etapas triviais e ajuste o nível de detalhe ao desafio. Mantenha os registros ligados entre si. Ao mudar uma decisão já tomada, preserve o ADR original e indique qual ADR o substitui. Acompanhe a evolução dos registros no histórico Git quando o versionamento estiver ativo.
 
